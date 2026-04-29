@@ -1,0 +1,408 @@
+import axios from 'axios';
+// @ts-ignore
+import { encryptPayload, decryptResponse } from '../utils/encryption.js';
+
+const BASE_URL = 'https://services-encr.iserveu.online/dev/nsdlab-internal';
+const LOGIN_URL = `${BASE_URL}/user-authorization/user/login`;
+
+// Basic auth token: nsdlab-internal-client:nsdlab-internal-password
+const BASIC_AUTH_TOKEN = 'bnNkbGFiLWludGVybmFsLWNsaWVudDpuc2RsYWItaW50ZXJuYWwtcGFzc3dvcmQ=';
+const FIXED_KEY = 'a6T8tOCYiSzDTrcqPvCbJfy0wSQOVcfaevH0gtwCtoU=';
+
+// Removed Global 401 Interceptor as per USER request. Refresh token flow will handle session continuity.
+const api = axios.create();
+
+/**
+ * Get base64-encoded geolocation string for the Geo-Location header.
+ * @returns {Promise<string>} Base64-encoded location JSON
+ */
+export function getGeoLocation(): Promise<string> {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) {
+      resolve(btoa(JSON.stringify({ error: 'Geolocation not supported' })));
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const locationData = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          accuracy: position.coords.accuracy,
+        };
+        resolve(btoa(JSON.stringify(locationData)));
+      },
+      (error) => {
+        resolve(btoa(JSON.stringify({ error: error.message })));
+      },
+      { timeout: 5000, maximumAge: 60000 }
+    );
+  });
+}
+
+/**
+ * Login to the NSDL bank portal.
+ * @param username
+ * @param password
+ * @returns Decrypted login response
+ */
+export async function loginUser(username: string, password: string): Promise<any> {
+  const payload = {
+    grant_type: 'password',
+    username: username,
+    password: password,
+  };
+
+  const encryptedPayload = encryptPayload(payload);
+  const geoLocation = await getGeoLocation();
+
+  const response = await api.post(
+    LOGIN_URL,
+    { RequestData: encryptedPayload },
+    {
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Basic ${BASIC_AUTH_TOKEN}`,
+        'Geo-Location': geoLocation,
+      },
+    }
+  );
+
+  if (response.data && response.data.ResponseData) {
+    return decryptResponse(response.data.ResponseData);
+  }
+
+  return response.data;
+}
+
+/**
+ * Refresh the session token.
+ * @param refreshTokenVal
+ * @returns Decrypted response data
+ */
+export async function refreshToken(refreshTokenVal: string): Promise<any> {
+  const payload = {
+    grant_type: 'refresh_token',
+    refresh_token: refreshTokenVal
+  };
+
+  const encryptedRequest = encryptPayload(payload);
+  const locationHeader = await getGeoLocation();
+
+  // Using raw axios to avoid global interceptors that might trigger redirect before we handle the error
+  const response = await axios.post(LOGIN_URL, {
+    RequestData: encryptedRequest
+  }, {
+    headers: {
+      'Authorization': `Basic ${BASIC_AUTH_TOKEN}`,
+      'Content-Type': 'application/json',
+      'Geo-Location': locationHeader
+    }
+  });
+
+  if (response.data && response.data.ResponseData) {
+    return decryptResponse(response.data.ResponseData);
+  }
+  return response.data;
+}
+
+/**
+ * Fetch user dashboard data.
+ * @param token - The access token
+ * @returns Decrypted dashboard data
+ */
+export async function getUserDashboard(token: string): Promise<any> {
+  const DASHBOARD_URL = `${BASE_URL}/user-mgmt/user/dashboard`;
+
+  const response = await api.get(DASHBOARD_URL, {
+    headers: {
+      'Authorization': token,
+      'key': 'a6T8tOCYiSzDTrcqPvCbJfy0wSQOVcfaevH0gtwCtoU=',
+      'pass_key': 'QC62FQKXT2DQTO43LMWH5A44UKVPQ7LK5Y6HVHRQ3XTIKLDTB6HA'
+    }
+  });
+
+  if (response.data && response.data.ResponseData) {
+    return decryptResponse(response.data.ResponseData);
+  }
+
+  return response.data;
+}
+
+/**
+ * Fetch User List by Date Range and Status
+ */
+export async function getUserListByDateRange(token: string, params: any = {}): Promise<any> {
+  const { startDate, endDate, status, role, username, userType } = params;
+  
+  // Choice of URL depends on exact userType
+  const isChecker = (userType || '').toUpperCase().includes('CHECKER');
+  const URL = isChecker 
+    ? "https://apidev-sdk.iserveu.online/NSDL/user_onboarding_report/fetch-user-list"
+    : "https://apidev.iserveu.online/NSDL/user_onboarding/fetch-user-list";
+
+  // Payload for search
+  const payload = {
+    status: (status || 'ALL').trim(),
+    username: username, // Logged in userName from Top Right
+    startDate: startDate,
+    endDate: endDate,
+    role: (role || 'ALL').trim()
+  };
+
+  const encryptedPayload = encryptPayload(payload);
+
+  const response = await api.post(
+    URL,
+    { RequestData: encryptedPayload },
+    {
+      headers: {
+        'key': FIXED_KEY,
+        'pass_key': 'QC62FQKXT2DQTO43LMWH5A44UKVPQ7LK5Y6HVHRQ3XTIKLDTB6HA',
+        'Authorization': `Bearer ${token}`
+      }
+    }
+  );
+
+  if (response.data && response.data.ResponseData) {
+    return decryptResponse(response.data.ResponseData);
+  }
+
+  return response.data;
+}
+
+/**
+ * Fetch audit trail logs.
+ */
+export async function getAuditTrail(token: string, params: any = {}): Promise<any> {
+  const AUDIT_URL = `${BASE_URL}/user-authorization/user/audit-trail`;
+
+  const encryptedPayload = encryptPayload(params);
+
+  const response = await api.post(
+    AUDIT_URL,
+    { RequestData: encryptedPayload },
+    {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        'key': 'a6T8tOCYiSzDTrcqPvCbJfy0wSQOVcfaevH0gtwCtoU=',
+        'pass_key': 'QC62FQKXT2DQTO43LMWH5A44UKVPQ7LK5Y6HVHRQ3XTIKLDTB6HA'
+      }
+    }
+  );
+
+  if (response.data && response.data.ResponseData) {
+    return decryptResponse(response.data.ResponseData);
+  }
+
+  return response.data;
+}
+
+export async function getUserListReport(token: string, params: any = {}): Promise<any> {
+  const URL = "https://apidev-sdk.iserveu.online/NSDL/user_onboarding_report/fetch-user-details";
+
+  const encryptedPayload = encryptPayload(params);
+
+  const response = await api.post(
+    URL,
+    { RequestData: encryptedPayload },
+    {
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+        "key": "a6T8tOCYiSzDTrcqPvCbJfy0wSQOVcfaevH0gtwCtoU=",
+        "pass_key": "QC62FQKXT2DQTO43LMWH5A44UKVPQ7LK5Y6HVHRQ3XTIKLDTB6HA"
+      }
+    }
+  );
+
+  if (response.data && response.data.ResponseData) {
+    return decryptResponse(response.data.ResponseData);
+  }
+
+  return response.data;
+}
+
+/**
+ * Call the logout API
+ */
+export async function logoutUser(token: string): Promise<any> {
+  const LOGOUT_URL = 'https://services.iserveu.online/dev/nsdlab-internal/user-authorization/logout';
+  try {
+    await api.post(LOGOUT_URL, {}, {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+  } catch (error) {
+    console.error('Logout API failed:', error);
+  }
+}
+
+/**
+ * Send OTP for forgot password flow
+ */
+export async function sendForgotPasswordOtp(username: string): Promise<any> {
+  const URL = `https://services-encr.iserveu.online/dev/nsdlab-internal/user-mgmt/utility/send-forgot-password-otp?userName=${username}`;
+  
+  const payload = {
+    userName: username
+  };
+
+  const encryptedPayload = encryptPayload(payload);
+
+  const response = await api.post(
+    URL,
+    { RequestData: encryptedPayload },
+    {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    }
+  );
+
+  if (response.data && response.data.ResponseData) {
+    return decryptResponse(response.data.ResponseData);
+  }
+
+  return response.data;
+}
+
+/**
+ * Verify OTP and send temporary password
+ */
+export async function verifyForgotPasswordOtp(username: string, otp: string): Promise<any> {
+  const URL = `https://services-encr.iserveu.online/dev/nsdlab-internal/user-mgmt/utility/verify-otp-send-temporary-password`;
+  
+  const payload = {
+    userName: username,
+    otp: otp
+  };
+
+  const encryptedPayload = encryptPayload(payload);
+
+  const response = await api.post(
+    URL,
+    { RequestData: encryptedPayload },
+    {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    }
+  );
+
+  if (response.data && response.data.ResponseData) {
+    return decryptResponse(response.data.ResponseData);
+  }
+
+  return response.data;
+}
+
+/**
+ * Update User Status (Approve/Reject)
+ */
+export async function updateCbcStatus(token: string, data: any): Promise<any> {
+  let URL = "https://apidev-sdk.iserveu.online/NSDL/user_onboarding_report/cbc-status-update";
+  
+  const targetRole = (data.targetRole || '').toUpperCase();
+  
+  if (targetRole.includes('MAKER')) {
+    URL = "https://apidev-sdk.iserveu.online/NSDL/user_onboarding_report/cbc-maker-status-update";
+  } else if (targetRole.includes('AGENT') || targetRole.includes('RETAILER')) {
+    URL = "https://apidev-sdk.iserveu.online/NSDL/user_onboarding_report/agent-status-update";
+  } else if (targetRole.includes('ADMIN') || targetRole.includes('CBC')) {
+    URL = "https://apidev-sdk.iserveu.online/NSDL/user_onboarding_report/cbc-status-update";
+  }
+
+  const payload = {
+    status: data.status,
+    remarks: {
+      comments: data.remarks.comments,
+      description: data.remarks.description
+    },
+    token: token,
+    username: data.username
+  };
+
+  const encryptedPayload = encryptPayload(payload);
+
+  const response = await api.post(
+    URL,
+    { RequestData: encryptedPayload },
+    {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'key': 'a6T8tOCYiSzDTrcqPvCbJfy0wSQOVcfaevH0gtwCtoU=',
+        'pass_key': 'QC62FQKXT2DQTO43LMWH5A44UKVPQ7LK5Y6HVHRQ3XTIKLDTB6HA',
+        'Content-Type': 'application/json'
+      }
+    }
+  );
+
+  if (response.data && response.data.ResponseData) {
+    return decryptResponse(response.data.ResponseData);
+  }
+
+  return response.data;
+}
+
+/**
+ * Send OTP for change password
+ * @param {string} token 
+ * @param {object} passwords - { oldPassword, newPassword }
+ */
+export async function sendChangePasswordOtp(token: string, passwords: any): Promise<any> {
+  const URL = 'https://services-encr.iserveu.online/dev/nsdlab-internal/user-mgmt/user/send-change-password-otp';
+  
+  const encryptedPayload = encryptPayload(passwords);
+
+  const response = await api.post(
+    URL,
+    { RequestData: encryptedPayload },
+    {
+      headers: {
+        'Authorization': token,
+        'key': FIXED_KEY,
+        'pass_key': 'QC62FQKXT2DQTO43LMWH5A44UKVPQ7LK5Y6HVHRQ3XTIKLDTB6HA',
+        'Content-Type': 'application/json'
+      }
+    }
+  );
+
+  if (response.data && response.data.ResponseData) {
+    return decryptResponse(response.data.ResponseData);
+  }
+
+  return response.data;
+}
+
+/**
+ * Update password using old password and OTP
+ * @param {string} token 
+ * @param {object} data - { oldPassword, newPassword, otp }
+ */
+export async function updatePasswordUsingOldPassword(token: string, data: any): Promise<any> {
+  const URL = 'https://services-encr.iserveu.online/dev/nsdlab-internal/user-mgmt/user/update-password-using-old-password';
+  
+  const encryptedPayload = encryptPayload(data);
+
+  const response = await api.post(
+    URL,
+    { RequestData: encryptedPayload },
+    {
+      headers: {
+        'Authorization': token,
+        'key': FIXED_KEY,
+        'pass_key': 'QC62FQKXT2DQTO43LMWH5A44UKVPQ7LK5Y6HVHRQ3XTIKLDTB6HA',
+        'Content-Type': 'application/json'
+      }
+    }
+  );
+
+  if (response.data && response.data.ResponseData) {
+    return decryptResponse(response.data.ResponseData);
+  }
+
+  return response.data;
+}

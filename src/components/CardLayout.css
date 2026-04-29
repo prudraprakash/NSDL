@@ -1,0 +1,66 @@
+.card-container {
+  display: flex;
+  width: 90%;
+  max-width: 1100px;
+  min-height: 550px;
+  background-color: var(--card-bg);
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08); /* Soft shadow */
+  overflow: hidden; /* So round corners clip children, though padding usually prevents this */
+  margin: 40px auto;
+}
+
+.card-left {
+  flex: 1;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-logo {
+  height: 48px;
+  width: auto;
+  align-self: flex-start;
+  margin-bottom: 30px;
+}
+
+.watermark-container {
+  flex: 1;
+  background-color: #EFEFEF; /* matches image light gray bounding box */
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.watermark-image {
+  max-width: 80%;
+  max-height: 80%;
+  object-fit: contain;
+  opacity: 0.8;
+}
+
+.card-right {
+  flex: 1;
+  padding: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Responsive adjustments */
+@media screen and (max-width: 800px) {
+  .card-container {
+    flex-direction: column;
+    max-width: 500px;
+  }
+  
+  .card-left {
+    display: none; /* Often hidden on mobile for login screens */
+  }
+
+  .card-right {
+    padding: 40px 30px;
+  }
+}

@@ -1,0 +1,50 @@
+.container {
+  background-color: #FFFFFF;
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.title {
+  font-size: 18px;
+  margin-bottom: 24px;
+  color: #333333;
+}
+
+.searchSection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.formField {
+  flex: 1 1 200px;
+}
+
+.btnSubmit {
+  width: 140px;
+}
+
+.btnDownload {
+  height: 48px;
+  padding: 0 24px;
+  background-color: #FFFFFF;
+  color: var(--primary-red);
+  border: 1px solid var(--primary-red);
+  border-radius: 4px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btnDownload:hover {
+  background-color: #FFF4F4;
+}
+
+.actions {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}

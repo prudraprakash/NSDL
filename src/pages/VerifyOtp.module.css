@@ -1,0 +1,78 @@
+.verifyFormContainer {
+  width: 100%;
+}
+
+.verifyTitle {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.verifySubtitle {
+  font-size: 15px;
+  color: #5d6874;
+  margin-bottom: 32px;
+  line-height: 1.5;
+}
+
+.verifyForm {
+  display: flex;
+  flex-direction: column;
+}
+
+.otpContainer {
+  display: flex;
+  justify-content: flex-start;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.otpField {
+  width: 50px;
+  height: 50px;
+  font-size: 20px;
+  text-align: center;
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
+  background-color: #FAFAFA;
+  color: var(--text-primary);
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.otpField:focus {
+  outline: none;
+  border-color: var(--focus-color);
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(166, 57, 57, 0.1);
+}
+
+.previousPageLink {
+  font-size: 14px;
+  color: #5d6874;
+  margin-bottom: 24px;
+}
+
+.clickHere {
+  color: var(--primary-red);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.clickHere:hover {
+  text-decoration: underline;
+}
+
+.verifyBtn {
+  margin-bottom: 16px;
+}
+
+.resendContainer {
+  text-align: center;
+}
+
+.resendText {
+  font-size: 14px;
+  color: var(--text-secondary);
+}

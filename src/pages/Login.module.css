@@ -1,0 +1,108 @@
+.loginFormContainer {
+  padding: 40px;
+  max-width: 450px;
+  width: 100%;
+}
+
+.loginTitle {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #333333;
+}
+
+.loginSubtitle {
+  font-size: 16px;
+  color: #6C757D;
+  margin-bottom: 32px;
+}
+
+.loginForm {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.optionsRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+
+.rememberMe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #333333;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.forgotLink {
+  color: #333333;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.forgotLink:hover {
+  text-decoration: underline;
+}
+
+/* Modal Styling */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.successModal {
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 32px;
+  width: 400px;
+  max-width: 90%;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.successModalText {
+  font-size: 18px;
+  color: #333;
+  margin-bottom: 24px;
+}
+
+.successModalActions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.btnModalOk, .btnModalNo {
+  padding: 10px 24px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  min-width: 80px;
+}
+
+.btnModalOk {
+  background-color: #8B1A1A;
+  color: #ffffff;
+}
+.btnModalOk:hover {
+  background-color: var(--primary-red-hover);
+}
+
+.btnModalNo:hover {
+  background-color: #FFF4F4;
+}

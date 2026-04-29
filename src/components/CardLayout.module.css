@@ -1,0 +1,61 @@
+.cardContainer {
+  display: flex;
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  background-color: #FFFFFF;
+  margin: 0;
+}
+
+.cardLeft {
+  flex: 1;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+}
+
+.brandLogo {
+  height: 48px;
+  width: auto;
+  align-self: flex-start;
+  margin-bottom: 30px;
+}
+
+.watermarkContainer {
+  flex: 1;
+  background-color: #EFEFEF; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+
+.watermarkImage {
+  max-width: 80%;
+  max-height: 80%;
+  object-fit: contain;
+  opacity: 0.8;
+}
+
+.cardRight {
+  flex: 1;
+  padding: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media screen and (max-width: 800px) {
+  .cardContainer {
+    flex-direction: column;
+    max-width: 500px;
+  }
+  
+  .cardLeft {
+    display: none; 
+  }
+
+  .cardRight {
+    padding: 40px 30px;
+  }
+}

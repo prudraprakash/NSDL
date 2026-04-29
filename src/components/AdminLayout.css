@@ -1,0 +1,23 @@
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  width: 100vw;
+  background-color: var(--bg-primary); /* Use global variable */
+}
+
+.admin-main-content {
+  flex: 1;
+  margin-left: 260px; /* Sidebar offset */
+  margin-top: 64px; /* Header offset */
+  min-height: calc(100vh - 64px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.content-container {
+  padding: 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
